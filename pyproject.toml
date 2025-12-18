@@ -1,0 +1,68 @@
+[project]
+name = "arxiv-monitor"
+version = "0.1.0"
+description = "arXiv paper monitoring and analysis system based on LangGraph"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # LangChain 核心
+    "langchain>=0.3.14",
+    "langchain-core>=0.3.28",
+    "langgraph>=0.2.60",
+    "langgraph-checkpoint-sqlite>=2.0.0",
+    # LLM Providers (OpenAI 兼容即可)
+    "langchain-openai>=0.3.0",
+    # arXiv API
+    "arxiv>=2.1.0",
+    "feedparser>=6.0.11",
+    # PDF 处理
+    "pymupdf>=1.25.0",
+    # 配置与验证
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "pyyaml>=6.0",
+    # 模板
+    "jinja2>=3.1.0",
+    # 输出
+    "rich>=13.9.0",
+    # 工具
+    "httpx>=0.28.0",
+    "tenacity>=9.0.0",
+    "structlog>=24.4.0",
+    # 环境变量
+    "python-dotenv>=1.0.0",
+    "streamlit>=1.52.2",
+    "croniter>=6.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+    "playwright>=1.57.0",
+]
+web = [
+    "streamlit>=1.40.0",
+    "apscheduler>=3.10.0",
+    "pytz>=2024.1",
+    "pyarrow>=17.0.0,<18.0.0",  # 限制版本避免编译问题
+]
+
+[project.scripts]
+arxiv-monitor = "arxiv_monitor.main:main"
+arxiv-monitor-web = "arxiv_monitor.web.app:run_streamlit"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arxiv_monitor"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

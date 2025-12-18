@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ short_title }}（{{ report_date }}）</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #1a1a1a;
+            border-bottom: 2px solid #0066cc;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #444;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+            margin-top: 30px;
+        }
+        .meta {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .stats h2 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+            margin-top: 0;
+        }
+        .stats ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .stats li {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 15px;
+            border-radius: 5px;
+        }
+        .paper-card {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            transition: box-shadow 0.2s;
+        }
+        .paper-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .paper-card h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+        .paper-card h3 a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        .paper-card h3 a:hover {
+            text-decoration: underline;
+        }
+        .paper-meta {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+        .relevance {
+            color: #f5a623;
+            font-size: 16px;
+        }
+        .highlight {
+            background: linear-gradient(to right, #fff9c4 0%, transparent 100%);
+            padding: 10px 15px;
+            border-left: 3px solid #f5a623;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+        .section {
+            margin: 10px 0;
+        }
+        .section-title {
+            font-weight: 600;
+            color: #555;
+            display: inline;
+        }
+        .tags {
+            margin-top: 15px;
+        }
+        .tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .limitations {
+            background: #fff3e0;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .failed {
+            background: #ffebee;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .failed h2 {
+            color: #c62828;
+        }
+        .keywords-section {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .keyword-group {
+            margin: 10px 0;
+        }
+        footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #e0e0e0;
+            padding: 8px;
+            text-align: left;
+        }
+        thead {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ short_title }}（{{ report_date }}）</h1>
+
+        <div class="meta">
+            <p><strong>研究主题:</strong> {{ topic }}</p>
+            <p><strong>生成时间:</strong> {{ generated_at }}</p>
+            <p><strong>时间范围:</strong> {{ time_range }}</p>
+        </div>
+
+        <div class="stats">
+            <h2>📊 统计摘要</h2>
+            <ul>
+                <li><strong>{{ total_papers }}</strong> 获取论文</li>
+                <li><strong>{{ new_papers }}</strong> 去重后</li>
+                <li><strong>{{ coarse_rank_count }}</strong> 粗排入选 (阈值 >= {{ coarse_rank_threshold }})</li>
+                <li><strong>{{ abstract_rank_count }}</strong> 摘要分析入选 (阈值 >= {{ abstract_rank_threshold }})</li>
+                <li><strong>{{ analyzed_papers }}</strong> 深度分析</li>
+                <li><strong>{{ failed_papers }}</strong> 失败</li>
+            </ul>
+        </div>
+
+        <h2>入选论文一览</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>标题</th>
+                    <th>相关度</th>
+                    <th>一句话亮点</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for analysis in analyses %}
+                <tr>
+                    <td><a href="#paper-{{ analysis.arxiv_id }}">{{ analysis.title }}</a></td>
+                    <td>{{ analysis.relevance_score }}/5</td>
+                    <td>{{ analysis.one_line_highlight }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% if topic_intent %}
+        <div class="keywords-section">
+            <h2>研究意图</h2>
+            <p>{{ topic_intent.intent_description }}</p>
+        </div>
+        {% endif %}
+
+        <h2>论文分析 ({{ analyzed_papers }} 篇)</h2>
+
+        {% for analysis in analyses %}
+        <div class="paper-card" id="paper-{{ analysis.arxiv_id }}">
+            <h3><a href="https://arxiv.org/abs/{{ analysis.arxiv_id }}" target="_blank">{{ analysis.title }}</a></h3>
+
+            <div class="paper-meta">
+                <span><strong>arXiv ID:</strong> {{ analysis.arxiv_id }}</span>
+                <span style="margin-left: 15px;">
+                    <strong>相关度:</strong>
+                    <span class="relevance">{{ '★' * analysis.relevance_score }}{{ '☆' * (5 - analysis.relevance_score) }}</span>
+                    ({{ analysis.relevance_score }}/5)
+                </span>
+            </div>
+
+            <div class="highlight">{{ analysis.one_line_highlight }}</div>
+
+            <div class="section">
+                <span class="section-title">研究动机:</span> {{ analysis.motivation }}
+            </div>
+
+            <div class="section">
+                <span class="section-title">核心方法:</span> {{ analysis.method }}
+            </div>
+
+            <div class="section">
+                <span class="section-title">主要实验:</span> {{ analysis.experiments }}
+            </div>
+
+            <div class="section">
+                <span class="section-title">结论启示:</span> {{ analysis.conclusion }}
+            </div>
+
+            <div class="tags">
+                {% for tag in analysis.tags %}
+                <span class="tag">{{ tag }}</span>
+                {% endfor %}
+            </div>
+
+            {% if analysis.limitations %}
+            <div class="limitations">
+                <strong>局限性:</strong> {{ analysis.limitations }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if failed_analyses %}
+        <div class="failed">
+            <h2>分析失败的论文 ({{ failed_papers }} 篇)</h2>
+            <ul>
+                {% for failed in failed_analyses %}
+                <li>
+                    <strong>[{{ failed.arxiv_id }}]</strong>
+                    {{ failed.title[:50] }}...
+                    <br><small style="color: #c62828;">错误: {{ failed.error[:100] }}</small>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <footer>
+            <p>由 arXiv Monitor 自动生成</p>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,121 @@
+# config.yaml - arXiv Monitor Configuration Example
+# Copy this file to config.yaml and modify according to your needs
+
+# ==================== Topic Configuration ====================
+topic: "LLM agent, AI agent, agent memory"
+
+# ==================== Time Range ====================
+# All times are based on UTC
+# today: UTC 00:00 today to now
+# 3days: Last 3 days
+# week: Last week
+# custom: Use start_date/end_date
+time_range: "today"
+# start_date: "2024-12-01"  # Only effective when time_range=custom
+# end_date: "2024-12-10"
+
+# ==================== Output Configuration ====================
+output_dir: "./outputs"
+database_path: "./data/monitor.db"
+checkpoint_path: "./data/checkpoints.db"
+
+# ==================== Paper Analysis Mode ====================
+analysis:
+  # abstract_only: Analyze using abstract only (default, fast, low cost)
+  # with_pdf: Download PDF and extract full text for analysis (detailed, high cost)
+  mode: "with_pdf"
+
+  # PDF analysis config (only effective when mode=with_pdf)
+  pdf:
+    max_pages: 20           # Extract first N pages max
+    max_chars: 50000        # Max characters
+    download_timeout: 60    # Download timeout (seconds)
+    cache_dir: "./data/pdf_cache"
+
+# ==================== Reanalysis Configuration ====================
+reanalysis:
+  force: false              # Force re-run, ignore analyzed cache
+
+# ==================== Report Configuration ====================
+report:
+  min_relevance: 4         # Report only includes papers with relevance >= threshold
+
+# ==================== Email Configuration ====================
+email:
+  enabled: false
+  smtp_server: "smtp.gmail.com"     # Gmail: smtp.gmail.com, QQ: smtp.qq.com
+  smtp_port: 587                     # Gmail: 587 (TLS) or 465 (SSL), QQ: 465
+  sender_email: "your-email@gmail.com"
+  recipients:
+    - "recipient1@example.com"
+    - "recipient2@example.com"
+  allow_resend: false
+
+# ==================== Lark/Feishu Bot Push ====================
+# Supports Lark (international) and Feishu (China) webhook
+lark:
+  enabled: false
+  webhook_url: "https://open.larksuite.com/open-apis/bot/v2/hook/your-webhook-id"
+  # For Feishu (China): https://open.feishu.cn/open-apis/bot/v2/hook/your-webhook-id
+  max_chars: 0   # 0 means no truncation; set positive integer to limit
+
+# ==================== LLM Providers Configuration ====================
+# Supports multiple providers, configure according to your needs
+providers:
+  # OpenAI Official
+  openai:
+    type: "openai"
+    api_key_env: "OPENAI_API_KEY"
+    models:
+      - "gpt-5-mini"
+      - "gpt-4o"
+      - "gpt-4o-mini"
+
+  # Custom OpenAI-compatible API
+  # Works with any service that provides OpenAI-compatible interface:
+  # - Google Gemini: https://generativelanguage.googleapis.com/v1beta/openai/
+  # - DeepSeek: https://api.deepseek.com/v1
+  # - OpenRouter: https://openrouter.ai/api/v1
+  # - Azure OpenAI, Groq, Together AI, local Ollama, etc.
+  custom:
+    type: "openai_compatible"
+    base_url: "https://your-api-endpoint/v1"   # Your API base URL
+    api_key_env: "CUSTOM_API_KEY"              # Environment variable name for API key
+    models:
+      - "your-model-name"                      # Available model names
+
+# ==================== Model Usage Configuration ====================
+llm:
+  # Format: provider:model_name
+  keyword_model: "openai:gpt-5-mini"    # For intent extraction, coarse ranking
+  analysis_model: "openai:gpt-5-mini"   # For abstract analysis, PDF deep analysis
+  # Examples with custom provider:
+  # keyword_model: "custom:gemini-3-flash-preview"
+  # analysis_model: "custom:deepseek-chat"
+  temperature: 0.3
+  max_concurrent: 5      # Concurrent paper analysis count (Send API control)
+  request_timeout: 120   # Single request timeout (seconds)
+
+# ==================== Retry Configuration ====================
+retry:
+  max_attempts: 3        # Max retry attempts
+  min_wait: 1            # Min wait time (seconds)
+  max_wait: 60           # Max wait time (seconds)
+  exponential_base: 2    # Exponential backoff base
+
+# ==================== arXiv Configuration ====================
+arxiv:
+  default_categories:
+    - "cs.CL"    # Computational Linguistics
+    - "cs.LG"    # Machine Learning
+    - "cs.AI"    # Artificial Intelligence
+    - "cs.CV"    # Computer Vision
+  max_results_per_search: 2000  # Fetch limit, actual count depends on time range
+  request_timeout: 30
+  # Rate limit: max N requests per second (arXiv recommends <= 1)
+  rate_limit: 1.0
+
+# ==================== Scheduled Task ====================
+scheduler:
+  enabled: false
+  cron: "0 13 * * mon-fri"  # Run at 13:00 Beijing time on weekdays

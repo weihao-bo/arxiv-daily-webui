@@ -1,0 +1,55 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Environments
+.env
+
+# VS Code
+.vscode/
+
+# JetBrains IDE
+.idea/
+
+# Claude Code
+.claude/
+
+# Cache directories
+.pytest_cache/
+.ruff_cache/
+
+# Project specific
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.pid
+data/pdf_cache/
+outputs/
+!outputs/.gitkeep
+!data/.gitkeep
+logs/
+!logs/.gitkeep
+*.log
+
+# Config files with personal info
+config.yaml
+
+# Internal docs (not for open source)
+docs/
+
+# Development docs
+AGENTS.md
+CLAUDE.md
+DESIGN.md
+GEMINI.md
+PLAN.md
+
+# Startup script generated files
+*.pid

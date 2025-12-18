@@ -1,0 +1,68 @@
+# {{ short_title }}（{{ report_date }}）
+
+**研究主题**: {{ topic }}
+
+**生成时间**: {{ generated_at }}
+
+**时间范围**: {{ time_range }}
+
+## 📊 统计摘要
+
+• 获取论文: {{ total_papers }}
+• 去重后: {{ new_papers }}
+• 粗排入选: {{ coarse_rank_count }} (阈值 >= {{ coarse_rank_threshold }})
+• 摘要分析入选: {{ abstract_rank_count }} (阈值 >= {{ abstract_rank_threshold }})
+• 深度分析: {{ analyzed_papers }}
+• 分析失败: {{ failed_papers }}
+
+{% if topic_intent %}
+## 研究意图
+
+{{ topic_intent.intent_description }}
+{% endif %}
+
+## 入选论文一览
+
+| 标题 | 相关度 | 一句话亮点 |
+| --- | --- | --- |
+{% for analysis in analyses -%}
+| [{{ analysis.title }}](#paper-{{ analysis.arxiv_id }}) | {{ analysis.relevance_score }}/5 | {{ analysis.one_line_highlight }} |
+{%- endfor %}
+
+## 论文分析
+
+{% for analysis in analyses %}
+<a id="paper-{{ analysis.arxiv_id }}"></a>
+### [{{ analysis.title }}](https://arxiv.org/abs/{{ analysis.arxiv_id }})
+
+**arXiv ID**: {{ analysis.arxiv_id }}
+
+**相关度**: {{ '★' * analysis.relevance_score }}{{ '☆' * (5 - analysis.relevance_score) }} ({{ analysis.relevance_score }}/5)
+
+**一句话亮点**: {{ analysis.one_line_highlight }}
+
+**研究动机**: {{ analysis.motivation }}
+
+**核心方法**: {{ analysis.method }}
+
+**主要实验**: {{ analysis.experiments }}
+
+**结论启示**: {{ analysis.conclusion }}
+
+**关键词**: {{ analysis.tags | join(', ') }}
+
+{% if analysis.limitations %}
+**局限性**: {{ analysis.limitations }}
+{% endif %}
+
+---
+
+{% endfor %}
+
+{% if failed_analyses %}
+## 分析失败的论文
+
+{% for failed in failed_analyses %}
+- [{{ failed.arxiv_id }}] {{ failed.title[:50] }}... - {{ failed.error[:50] }}
+{% endfor %}
+{% endif %}
